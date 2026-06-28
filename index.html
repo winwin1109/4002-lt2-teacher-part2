@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新聞與商業新聞稿 - Part 2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            /* 繽紛糖果粉彩色系 */
+            --bg-color: #f4f7f6; 
+            --doc-bg: #ffffff;
+            --text-main: #3d4852;
+            --text-muted: #6b7a8f;
+            
+            --candy-pink: #ffb5a7;
+            --candy-peach: #fcd5ce;
+            --candy-yellow: #fdf0d5;
+            --candy-mint: #d8e2dc;
+            --candy-blue: #a3c4f3;
+            --candy-purple: #c8b6ff;
+
+            --accent-main: #f77f00; 
+            --border-color: #e2e8f0;
+            
+            /* 鮮豔色系用於標題與重點 */
+            --strong-blue: #0984e3;
+            --strong-orange: #e17055;
+            --strong-green: #00b894;
+            --strong-pink: #ff7675;
+            --strong-purple: #6c5ce7;
+            --strong-yellow: #fdcb6e;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#d1d8e0 2px, transparent 2px);
+            background-size: 30px 30px;
+            margin: 0; 
+            padding: 0; 
+            color: var(--text-main); 
+            line-height: 1.7;
+        }
+
+        /* 頂部導航列 */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 12px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 3px dashed var(--candy-pink);
+            box-sizing: border-box;
+        }
+
+        .nav-btn {
+            background: #ffffff;
+            color: #6b7a8f;
+            border: 2px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .nav-btn:hover { background: var(--candy-yellow); border-color: #f6e58d; transform: scale(1.05) rotate(-1deg); color: #3d4852; }
+        .nav-btn.active { background: var(--candy-pink); border-color: var(--candy-pink); color: white; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255, 181, 167, 0.5); }
+        
+        /* 獨立任務計分板樣式 */
+        .score-display {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 18px;
+            background: #ffffff;
+            border: 3px dashed var(--candy-pink);
+            border-radius: 30px;
+            color: var(--strong-pink);
+            font-weight: 900;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+            margin-left: auto;
+        }
+
+        /* 重新挑戰按鈕 */
+        .reset-btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .reset-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* 提示解答紅點與呼吸燈特效 */
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(255, 71, 87, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+        }
+        .hint-dot {
+            position: absolute;
+            left: -22px;
+            top: 7px;
+            width: 14px;
+            height: 14px;
+            background-color: #ff4757;
+            border-radius: 50%;
+            cursor: pointer;
+            animation: pulse-red 2s infinite;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+        .hint-dot:hover { transform: scale(1.2); animation: none; }
+
+        /* 教學指引藍點與呼吸燈特效 */
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 0 0 rgba(9, 132, 227, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(9, 132, 227, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(9, 132, 227, 0); }
+        }
+        .guide-dot {
+            position: absolute;
+            left: -22px;
+            top: 7px;
+            width: 14px;
+            height: 14px;
+            background-color: #0984e3;
+            border-radius: 50%;
+            cursor: pointer;
+            animation: pulse-blue 2s infinite;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+        .guide-dot:hover { transform: scale(1.2); animation: none; }
+
+        /* 判斷題互動按鈕與說明框特效 */
+        .tf-btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .tf-btn {
+            background: #fff; border: 2px solid #cbd5e0; border-radius: 20px; padding: 8px 18px;
+            font-size: 1.05rem; font-weight: bold; color: #4a5568; cursor: pointer; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .tf-btn:hover { background: #f8fafc; border-color: var(--candy-blue); transform: scale(1.05); }
+        .tf-btn.correct { background: #e6fff8; border-color: #00b894; color: #00b894; cursor: default; transform: none; box-shadow: 0 4px 10px rgba(0, 184, 148, 0.2);}
+        .tf-btn.wrong { background: #ffeaea; border-color: #ff7675; color: #ff7675; animation: shakeTF 0.4s; }
+        
+        @keyframes shakeTF {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px) rotate(-2deg); }
+            75% { transform: translateX(5px) rotate(2deg); }
+        }
+
+        .explanation-box {
+            display: none;
+            color: #0984e3;
+            background: #e0f2fe;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-left: 6px solid #0984e3;
+            animation: fadeInDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            line-height: 1.6;
+            box-shadow: 0 4px 10px rgba(9, 132, 227, 0.1);
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 練習二：選擇題的選項標籤與懸浮視窗 */
+        .q-box { background: #fff; border: 2px dashed #cbd5e0; padding: 25px 30px; border-radius: 15px; margin-bottom: 25px; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+        .q-box:hover { border-color: var(--candy-purple); box-shadow: 0 6px 15px rgba(200, 182, 255, 0.3); transform: translateX(5px); }
+        .q-text { font-size: 1.15rem; color: #2d3436; font-weight: bold; line-height: 1.8; margin-bottom: 15px; }
+        .small-slot { display: inline-block; min-width: 80px; text-align: center; border-bottom: 3px solid #a0aec0; color: #a0aec0; padding: 0 10px; font-weight: 900; margin: 0 5px; cursor: pointer; transition: 0.3s; }
+        .small-slot.correct { color: #00b894; border-bottom-color: #00b894; cursor: default; }
+        .q-options-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .mc-chip { background: #f4f9ff; border: 2px solid #a3c4f3; color: #0984e3; padding: 8px 20px; border-radius: 25px; cursor: pointer; font-weight: 900; transition: all 0.2s; box-shadow: 0 3px 6px rgba(0,0,0,0.05); }
+        .mc-chip:hover { background: var(--candy-blue); color: #fff; transform: translateY(-2px); }
+        .mc-chip.wrong { background: #ffeaea; border-color: #ff7675; color: #ff7675; animation: shakeTF 0.4s; }
+
+        /* 全螢幕彈出提示框 */
+        .error-modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(45, 52, 54, 0.7); z-index: 2000; backdrop-filter: blur(5px);
+            justify-content: center; align-items: center;
+        }
+        .error-modal-box {
+            background: #fff; border-radius: 20px; padding: 30px 40px; max-width: 500px;
+            width: 90%; position: relative; text-align: left;
+            border-top: 10px solid #ff7675; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            animation: bounceIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .error-close-btn {
+            position: absolute; top: 15px; right: 20px; background: #f1f2f6; border: none;
+            color: #747d8c; font-size: 1.2rem; cursor: pointer; border-radius: 50%;
+            width: 35px; height: 35px; display: flex; justify-content: center; align-items: center;
+            transition: 0.3s;
+        }
+        .error-close-btn:hover { background: #ff7675; color: white; transform: rotate(90deg); }
+
+        /* 新增：報紙排版樣式 */
+        .newspaper-layout {
+            background-color: #fcfaf2; /* 微黃復古紙張色 */
+            border: 1px solid #dcdde1;
+            padding: 40px 50px;
+            border-radius: 5px;
+            font-family: "MingLiU", "PMingLiU", "Times New Roman", serif; /* 襯線體營造報紙感 */
+            color: #2f3640;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.05), inset 0 0 40px rgba(0,0,0,0.02);
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .newspaper-layout::before {
+            content: ""; position: absolute; top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border: 1px solid #b2bec3; pointer-events: none;
+        }
+        .newspaper-title {
+            text-align: center; font-size: 2.4rem; font-weight: bold;
+            border-bottom: 2px solid #2f3640; padding-bottom: 10px; margin-bottom: 20px; letter-spacing: 2px;
+        }
+        .newspaper-headline {
+            text-align: center; font-size: 1.6rem; font-weight: bold; margin-bottom: 25px; line-height: 1.5;
+        }
+        .newspaper-subhead {
+            font-weight: bold; font-size: 1.25rem; margin-top: 25px; margin-bottom: 10px; color: #2f3640;
+        }
+        .newspaper-text {
+            text-indent: 2em; line-height: 1.8; margin-bottom: 15px; font-size: 1.05rem; text-align: justify;
+        }
+        .newspaper-footer {
+            text-align: right; font-size: 0.9rem; color: #7f8fa6; margin-top: 30px; font-style: italic;
+        }
+
+        /* 左下角懸浮下載工具列 */
+        .floating-actions { position: fixed; bottom: 15px; left: 15px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+        .action-btn { padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 900; cursor: pointer; border: none; box-shadow: 0 3px 10px rgba(0,0,0,0.1); transition: all 0.3s; display: flex; align-items: center; gap: 8px; opacity: 0.9; }
+        .action-btn.pdf-btn { background: var(--strong-blue); color: white; }
+        .action-btn.word-btn { background: #2b579a; color: white; }
+        .action-btn.img-btn { background: #00b894; color: white; }
+        .action-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 6px 15px rgba(0,0,0,0.2); opacity: 1; }
+
+        /* 文件容器 */
+        .document-container { max-width: 950px; margin: 80px auto 30px; background: var(--doc-bg); border-radius: 30px; box-shadow: 0 15px 35px rgba(0,0,0,0.08), 0 5px 15px rgba(0,0,0,0.03); padding: 50px 60px; min-height: 800px; position: relative; }
+        .page { display: none; animation: bounceIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .page.active { display: block; }
+        @keyframes bounceIn { 
+            0% { opacity: 0; transform: translateY(30px) scale(0.98); } 
+            100% { opacity: 1; transform: translateY(0) scale(1); } 
+        }
+
+        /* 標題樣式 */
+        .title-wrapper { display: flex; align-items: center; justify-content: flex-start; gap: 20px; margin-bottom: 30px; }
+        .num-bubble { position: relative; width: 70px; height: 70px; flex-shrink: 0; }
+        .num-bubble .bg-blob { position: absolute; width: 100%; height: 100%; background: var(--candy-yellow); border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; animation: morph 3s ease-in-out infinite; }
+        .num-bubble .num { position: absolute; font-size: 45px; font-weight: 900; color: #ff7675; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2;}
+        .main-title { font-size: 2.2rem; color: #2d3436; margin: 0; letter-spacing: 2px; font-weight: 900; border: none; padding: 0;}
+        .sub-title { font-size: 1.3rem; color: #0984e3; font-weight: bold; margin-bottom: 25px; background: #e0f2fe; display: inline-block; padding: 10px 25px; border-radius: 50px; border: 2px dashed #74b9ff;}
+        
+        ul.soft-list { list-style: none; padding-left: 0; margin: 0; }
+        ul.soft-list li { position: relative; margin-bottom: 10px; padding-left: 28px; color: #4a5568; font-weight: bold;}
+        ul.soft-list li::before { content: "✨"; position: absolute; left: 0; top: 0; font-size: 1rem; }
+
+        table.custom-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 30px; border-radius: 20px; overflow: hidden; border: 3px solid var(--candy-mint); }
+        table.custom-table th { padding: 20px; font-size: 1.2rem; color: #2d3436; text-align: center; font-weight: 900; }
+        table.custom-table td { padding: 25px 20px; border-bottom: 2px dashed #edf2f7; vertical-align: top; }
+        table.custom-table tr:last-child td { border-bottom: none; }
+        .td-underline { text-decoration: underline; text-decoration-color: var(--candy-pink); text-decoration-thickness: 4px; font-weight: bold; display: block; margin-bottom: 10px; font-size: 1.15rem; color: #2d3436;}
+
+        /* 原有圖表卡片樣式 */
+        .strategy-card { background: #ffffff; border-radius: 2px 15px 15px 15px; padding: 20px; box-shadow: 3px 5px 15px rgba(0,0,0,0.06); margin-bottom: 15px; height: 100%; box-sizing: border-box; position: relative; border-top: 15px solid; transition: transform 0.3s; }
+        .strategy-card:hover { transform: translateY(-5px) rotate(1deg); }
+        .strategy-card.card-peach { border-color: var(--candy-peach); background: #fffcfb;}
+        .strategy-card.card-yellow { border-color: #ffeaa7; background: #fffdf5;}
+        .strategy-card.card-mint { border-color: var(--candy-mint); background: #f8fbf9;}
+        .strategy-card.card-purple { border-color: var(--candy-purple); background: #fbf9ff;}
+        .strategy-card strong { display: block; font-size: 1.2rem; color: #2d3436; margin-bottom: 12px; font-weight: 900; }
+        
+        .w1h-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; background: rgba(255,255,255,0.6); padding: 12px; border-radius: 10px; border: 1px dashed #ccc; }
+        .w1h-grid span { color: #636e72; font-size: 0.95rem; }
+        .w1h-grid span strong { display: inline; color: #2d3436; font-size: 1rem;}
+
+        @media (max-width: 850px) {
+            .document-container { padding: 30px 20px; margin-top: 100px; }
+            .floating-actions { bottom: 10px; left: 10px; gap: 5px; }
+            .action-btn { padding: 6px 12px; font-size: 0.75rem; }
+            .instruction-header { flex-direction: column; align-items: flex-start; }
+            .score-display { margin-left: 0; }
+        }
+
+        /* PDF 專屬列印設定 */
+        @media print {
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .top-nav, .floating-actions, .options-bank, .reset-btn, .hint-dot, .guide-dot, .q-options-container, .error-modal-overlay { display: none !important; }
+            @page { margin: 10mm; }
+            body { background-color: #ffffff !important; line-height: 1.4 !important; font-size: 0.85rem !important; }
+            .document-container { margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; max-width: 100% !important; }
+            .page { display: none !important; }
+            .page.active { display: block !important; opacity: 1 !important; transform: none !important; animation: none !important; }
+            .title-wrapper { margin-bottom: 10px !important; }
+            table.custom-table, table.game-table { margin-top: 10px !important; }
+            table.custom-table td, table.custom-table th, table.game-table td, table.game-table th { padding: 12px 15px !important; } 
+            .strategy-card, .tone-card, .info-box, .article-box, .category-box { padding: 12px !important; margin-bottom: 10px !important; }
+            h1, h2, h3 { page-break-after: avoid !important; }
+            .strategy-card { page-break-inside: avoid !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <!-- 返回按鍵：呼叫母網頁的 showView 函數 -->
+        <button class="nav-btn" onclick="window.parent.showView('lessons-view-writing')" style="background: #b2bec3; color: white; border-color: #b2bec3; margin-right: 15px;">
+            <i class="fa-solid fa-arrow-left"></i> 返回課程列表
+        </button>
+        <button class="nav-btn active" onclick="switchPage(3)">2預期學習成果</button>
+    </div>
+
+    <div class="floating-actions">
+        <button class="action-btn pdf-btn" onclick="window.print()" title="將您作答完的當前頁面輸出為 PDF">
+            <i class="fa-solid fa-file-pdf"></i> 儲存本頁 (PDF)
+        </button>
+        <button class="action-btn word-btn" onclick="exportHTMLToWord()" title="將您作答完的當前頁面轉換為 Word">
+            <i class="fa-solid fa-file-word"></i> 儲存本頁 (Word)
+        </button>
+        <button class="action-btn img-btn" onclick="exportToImage(this)" title="將您作答完的當前頁面存為圖片">
+            <i class="fa-solid fa-image"></i> 儲存本頁 (圖片)
+        </button>
+    </div>
+
+    <div id="exportContent" class="document-container">
+        
+        <!-- PAGE 3 -->
+        <div id="page3" class="page active">
+            <div class="title-wrapper" style="position: relative;">
+                <div class="num-bubble">
+                    <div class="bg-blob"></div>
+                    <div class="num">2</div>
+                </div>
+                <h1 class="main-title">預期學習成果</h1>
+                <div style="position: absolute; right: 0; top: 0; display: flex; flex-direction: column; align-items: center;">
+                    <span style="font-weight: 900; color: #e17055; font-size: 0.95rem; margin-bottom: 5px;">🎬 請看影片</span>
+                    <img src="q1.jpg" alt="QR Code" style="width: 100px; height: auto; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                    <a href="https://lecturecapture.vtc.edu.hk/Panopto/Pages/Viewer.aspx?id=83a6f7cf-b999-4b42-b9e1-aabd00790be5" target="_blank" style="font-size: 0.75rem; color: #0984e3; text-decoration: none; margin-top: 5px; font-weight: bold; background: #e0f2fe; padding: 3px 8px; border-radius: 4px;"><i class="fa-solid fa-link"></i> 點擊觀看</a>
+                </div>
+            </div>
+
+            <div class="sub-title" style="position: relative; margin-bottom: 25px; display: inline-block;">
+                <i class="fa-solid fa-pen-nib"></i> 都市農莊介紹
+                <span class="guide-dot" style="left: calc(100% + 15px); top: 50%; transform: translateY(-50%); margin-top: -7px;" onclick="showGuideModal('教學建議', '教師可讓學生通過觀看影片和閱讀新聞稿示例，體驗影像轉化為文字的過程，並初步了解新聞稿的文體特點。其後的寫作策略部分將繼續圍繞這篇新聞稿設題。')" title="點擊查看教學指引"></span>
+            </div>
+
+            <div style="margin-bottom: 20px; background: #fff; padding: 20px 25px; border-radius: 15px; border-left: 6px solid var(--accent-main); box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+                <p style="margin: 0; font-weight: 900; color: #2d3436; font-size: 1.1rem;">問題：</p>
+                <p style="margin: 8px 0 8px 20px; color: #4a5568; font-weight: bold; position: relative;">
+                    <span class="hint-dot" onclick="toggleAnswer('ans1')" title="點擊查看參考答案"></span>1. 機構發佈這篇新聞稿的目的何在？
+                </p>
+                <ul id="ans1" style="display: none; margin: 5px 0 10px 40px; color: #e84393; font-weight: bold; list-style: none; padding: 0;">
+                    <li style="margin-bottom: 5px;">i. 為商場建立環保健康的正面形象</li>
+                    <li>ii. 吸引大眾前往商場參與活動和購物消費</li>
+                </ul>
+                <p style="margin: 8px 0 0 20px; color: #4a5568; font-weight: bold;">2. 這篇新聞稿能夠達到目的嗎？</p>
+            </div>
+
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="background: var(--candy-yellow); width: 60%;">商業新聞稿示例</th>
+                        <th style="background: var(--candy-blue); width: 40%; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">內容重點和寫作策略</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="text-align: center; font-weight: 900; font-size: 1.2rem; padding: 15px;">新聞稿</td>
+                        <td rowspan="2" style="vertical-align: middle;">
+                            <div class="strategy-card card-peach" style="border-color: var(--candy-peach); background: #fffcfb;">
+                                <strong>標題</strong>
+                                <ul class="soft-list">
+                                    <li>突出新聞價值（耗資巨大，全港首個）</li>
+                                    <li>點明機構名稱和宣傳項目</li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: center; font-weight: 900; font-size: 1.2rem; color: #2d3436;">
+                            新都會廣場 2000 萬打造都市農莊<br>
+                            全港首個全天候開放的都會綠洲正式開幕
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="line-height: 1.8; color: #3d4852; font-weight: bold; text-indent: 2em;">
+                            全港首個全天候開放的都市農莊，昨天於葵芳新都會廣場 5 樓的空中花園正式開幕。農莊佔地約 1.3 萬平方呎，由新地集團耗資 2000 萬打造。現場設有農莊導賞、農耕體驗及田園工作坊等，讓繁忙的都市人放下煩擾，享受另類的城市生活。
+                        </td>
+                        <td>
+                            <div class="strategy-card card-yellow" style="border-color: #ffeaa7; background: #fffdf5;">
+                                <strong>導語</strong>
+                                <ul class="soft-list">
+                                    <li>概括最具價值的內容</li>
+                                    <li>包括 5W+1H：
+                                        <div class="w1h-grid">
+                                            <span><strong>When:</strong> 活動時間</span>
+                                            <span><strong>What:</strong> 事件</span>
+                                            <span><strong>Where:</strong> 地點</span>
+                                            <span><strong>Who:</strong> 舉辦機構</span>
+                                            <span><strong>Why:</strong> 舉辦原因</span>
+                                            <span style="grid-column: span 2;"><strong>How:</strong> 如何舉辦（活動形式）</span>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="line-height: 1.8; color: #3d4852; font-weight: bold; text-indent: 2em;">
+                            <span class="td-underline" style="text-indent: 0;">「五感治療」紓解壓力</span>
+                            參與農莊開幕儀式的新地租務部總理王德新指，集團近年積極推廣環保綠色文化，希望提升港人生活素質，剛剛開幕的都市農莊，引入「五感治療」新概念，讓市民通過親身體驗農作物收割、食用花蛋糕製作或製作押花吊墜等，全方位體驗都市農莊帶來的樂趣，紓解都市人的生活壓力。商場創新的自然理念還得到美國綠色建築委員會認可，獲頒「能源與環境設計標準認證」金獎。
+                        </td>
+                        <td rowspan="4">
+                            <div class="strategy-card card-mint" style="border-color: var(--candy-mint); background: #f8fbf9;">
+                                <strong>主體</strong>
+                                <ul class="soft-list">
+                                    <li>小標題突出段落重點</li>
+                                    <li>活動意義</li>
+                                    <li>活動形式</li>
+                                    <li>活動盛況</li>
+                                    <li>參與者感言</li>
+                                    <li>農莊的管理模式</li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="line-height: 1.8; color: #3d4852; font-weight: bold; text-indent: 2em;">
+                            <span class="td-underline" style="text-indent: 0;">農耕體驗新鮮有趣</span>
+                            農莊開幕當天，現場舉辦導賞及農耕體驗活動，由專業農夫講解農莊的特點及運作模式。參加者亦可體驗播種和收割農作物的樂趣，負責種植的農夫廖先生稱，農莊每年將種植超過四十種農作物，包括四季時令蔬果，還有烹調常用的香草，以及越來越流行的食用花，種類繁多，市民可以近距離觀賞並體驗農耕的樂趣。
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="line-height: 1.8; color: #3d4852; font-weight: bold; text-indent: 2em;">
+                            不少父母帶小朋友來參加農耕體驗，親手種苗、翻土。參與活動的小朋友表示活動新鮮有趣，讓他認識不少農作物活動。現場還有田園工作坊，教導市民用香草和新鮮水果製作飲品，吸引不少年輕人動手製作，氣氛熱鬧。
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="line-height: 1.8; color: #3d4852; font-weight: bold; text-indent: 2em;">
+                            <span class="td-underline" style="text-indent: 0;">有機蔬果直送餐桌</span>
+                            都市農莊由本地農夫及訓練有素的聽障農務助理定期打理，使用有機肥料耕作。場內還設置堆肥設施，仿效大自然有機物自然分解的過程，製成肥料為農作物施肥。農莊還將與商場內的餐廳合作，於今年 8 月開始逢星期六推出「農莊到餐廳」菜式，讓顧客品嚐最新鮮健康的創新菜式。
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="line-height: 1.8; color: #3d4852; font-weight: bold; text-indent: 2em;">
+                            <span class="td-underline" style="text-indent: 0;">綠色生活源源不絕</span>
+                            農莊每逢週末，都會舉辦「都市農耕體驗（導賞及工作坊）」，讓市民體驗農耕樂趣。同時，為配合都市農莊的開幕，商場的戶外露天廣場亦於本月舉辦全港首個「城市露營嘉年華」，讓市民在都市綠洲中露營和休閒放鬆。商場內也將一連四個週六、日舉辦「低碳生活市集」，提供即製素食、健康食品、綠色環保產品及花系產品，供市民品嚐和購買。
+                        </td>
+                        <td>
+                            <div class="strategy-card card-purple" style="border-color: var(--candy-purple); background: #fbf9ff;">
+                                <strong>結語（引起行動）</strong>
+                                <ul class="soft-list">
+                                    <li>其他相關活動</li>
+                                    <li>未來計劃</li>
+                                    <li>參加時間或方法</li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div><!-- End of document-container -->
+
+    <!-- ================= 彈出視窗與互動腳本 ================= -->
+
+    <div id="feedback-modal" class="error-modal-overlay">
+        <div id="modal-box" class="error-modal-box">
+            <button class="error-close-btn" onclick="closeFeedbackModal()">✖</button>
+            <h3 id="feedback-title" style="margin-top: 0; font-size: 1.5rem;"></h3>
+            <p id="feedback-text" style="font-size: 1.15rem; color: #3d4852; font-weight: bold; line-height: 1.6; margin-bottom: 0;"></p>
+        </div>
+    </div>
+
+    <div id="guide-modal" class="error-modal-overlay">
+        <div class="error-modal-box" style="border-top: 10px solid #0984e3;">
+            <button class="error-close-btn" onclick="closeGuideModal()">✖</button>
+            <h3 id="guide-title" style="margin-top: 0; font-size: 1.5rem; color: #0984e3;"></h3>
+            <p id="guide-text" style="font-size: 1.15rem; color: #3d4852; font-weight: bold; line-height: 1.6; margin-bottom: 0;"></p>
+        </div>
+    </div>
+
+    <script>
+        // 教學指引展開功能 (藍色按鈕)
+        function showGuideModal(title, text) {
+            document.getElementById('guide-title').innerHTML = '<i class="fa-solid fa-lightbulb"></i> ' + title;
+            document.getElementById('guide-text').innerText = text;
+            document.getElementById('guide-modal').style.display = 'flex';
+        }
+
+        function closeGuideModal() {
+            document.getElementById('guide-modal').style.display = 'none';
+        }
+
+        // 解答展開功能 (共用)
+        function toggleAnswer(id) {
+            if (id.startsWith('ans-title-')) {
+                const tfElement = document.getElementById(id + '-tf');
+                const expElement = document.getElementById(id);
+                if (expElement.style.display === "none" || expElement.style.display === "") {
+                    tfElement.style.display = "block";
+                    expElement.style.display = "block";
+                } else {
+                    tfElement.style.display = "none";
+                    expElement.style.display = "none";
+                }
+            } else {
+                var element = document.getElementById(id);
+                if (element.style.display === "none" || element.style.display === "") {
+                    element.style.display = "block";
+                } else {
+                    element.style.display = "none";
+                }
+            }
+        }
+
+        // 分頁與獨立遊戲計分變數
+        let scores = {
+            'ex1': 0,
+            'ex2': 0,
+            'ex3': 0,
+            'ex4': 0 
+        };
+        let activeSlot = null;
+
+        // 分頁切換功能
+        function switchPage(pageNum) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const targetPage = document.getElementById('page' + pageNum);
+            if(targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            // 由於這個檔案只保留了 page3，這裡就不處理導航按鈕的 active 狀態了，保持現狀即可
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 儲存為圖片 
+        function exportToImage(btnElement) {
+            const container = document.getElementById('exportContent');
+            if(!container) return;
+            const originalHTML = btnElement.innerHTML;
+            btnElement.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 處理中...';
+            btnElement.style.pointerEvents = 'none';
+
+            const activePage = document.querySelector('.page.active');
+            if(activePage) {
+                activePage.style.animation = 'none';
+                activePage.style.opacity = '1';
+                activePage.style.transform = 'none';
+            }
+            container.classList.add('export-mode');
+
+            html2canvas(container, {
+                scale: 2, 
+                backgroundColor: "#f4f7f6", 
+                useCORS: true,
+                allowTaint: true, 
+                logging: false
+            }).then(canvas => {
+                const imageURL = canvas.toDataURL("image/png");
+                const link = document.createElement("a");
+                link.href = imageURL;
+                link.download = "新聞稿教材_學生作答_" + new Date().getTime() + ".png";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                btnElement.innerHTML = originalHTML;
+                btnElement.style.pointerEvents = 'auto';
+                container.classList.remove('export-mode');
+                
+                if(activePage) {
+                    activePage.style.animation = ''; 
+                    activePage.style.opacity = '';
+                    activePage.style.transform = '';
+                }
+            }).catch(err => {
+                console.error("截圖失敗:", err);
+                alert("圖片匯出失敗，請稍後再試或確認圖片來源！");
+                btnElement.innerHTML = originalHTML;
+                btnElement.style.pointerEvents = 'auto';
+                container.classList.remove('export-mode');
+            });
+        }
+
+        // 儲存為 Word 檔
+        function exportHTMLToWord() {
+            var header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' " +
+                "xmlns:w='urn:schemas-microsoft-com:office:word' " +
+                "xmlns='http://www.w3.org/TR/REC-html40'>" +
+                "<head><meta charset='utf-8'><title>新聞稿寫作策略</title>" +
+                "<style>" +
+                "body { font-family: 'Microsoft JhengHei', '微軟正黑體', sans-serif; color: #3d4852; line-height: 1.6; }" +
+                "h1 { font-size: 24pt; color: #2d3436; margin-bottom: 10px; }" +
+                "h3 { font-size: 16pt; color: #2d3436; margin-top: 20px; }" +
+                "table { border-collapse: collapse; width: 100%; margin-bottom: 20px; border: 2px solid #d8e2dc; }" +
+                "th { padding: 12px; font-size: 14pt; font-weight: bold; border: 1px solid #e2e8f0; }" +
+                "td { padding: 12px; vertical-align: top; border: 1px solid #e2e8f0; }" +
+                ".strategy-card, .info-box, .tone-card, .value-card, .article-box, .category-box, .q-box, .title-formula-card { border: 2px solid #e2e8f0; padding: 15px; margin-bottom: 15px; }" +
+                ".vc-header, .tone-card-header { padding: 10px; font-weight: bold; font-size: 14pt; margin-bottom: 10px; }" +
+                ".sub-heading-blue span { background-color: #a3c4f3; color: #ffffff; padding: 5px 10px; font-weight: bold; }" +
+                ".pyr-layer, .six-w-row { padding: 10px; border: 1px solid #e2e8f0; margin-bottom: 5px; text-align: center; font-weight: bold; }" +
+                ".w1h-grid span { display: block; margin-bottom: 5px; }" +
+                ".explanation-box { color: #0984e3; background-color: #e0f2fe; padding: 10px; border-left: 5px solid #0984e3; margin-top: 10px; font-weight: bold; font-size: 11pt; }" +
+                "ul { margin-left: 20px; }" +
+                "li { margin-bottom: 8px; }" +
+                ".newspaper-layout { background-color: #fcfaf2; border: 1px solid #dcdde1; padding: 30px; font-family: 'PMingLiU', serif; color: #2f3640; margin-bottom: 30px; }" +
+                ".newspaper-title { text-align: center; font-size: 20pt; font-weight: bold; border-bottom: 2px solid #2f3640; padding-bottom: 10px; margin-bottom: 20px; }" +
+                ".newspaper-headline { text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 20px; }" +
+                ".newspaper-subhead { font-weight: bold; font-size: 14pt; margin-top: 20px; margin-bottom: 10px; }" +
+                ".newspaper-text { text-indent: 2em; line-height: 1.8; margin-bottom: 15px; font-size: 12pt; }" +
+                "</style></head><body>";
+            
+            var footer = "</body></html>";
+            
+            var activePage = document.querySelector('.page.active');
+            if(!activePage) return;
+            var cloneNode = activePage.cloneNode(true);
+            
+            cloneNode.style.display = 'block';
+            cloneNode.style.opacity = '1';
+            cloneNode.style.animation = 'none';
+            
+            // 處理原有填寫框
+            cloneNode.querySelectorAll('.interactive-input').forEach(function(input) {
+                var studentAnswer = input.innerText.trim();
+                var span = document.createElement('span');
+                if(studentAnswer === "" || studentAnswer === "點擊此處輸入學生答案..." || studentAnswer.includes("請撰寫完整的段落內文") || studentAnswer.includes("請寫出具吸引力的標題")) {
+                    span.innerText = "_______________________";
+                    span.style.color = "#a0aec0";
+                } else {
+                    span.innerText = studentAnswer;
+                    span.style.color = "#ff7675"; 
+                    span.style.fontWeight = "bold";
+                }
+                input.parentNode.replaceChild(span, input);
+            });
+
+            // 處理遊戲選項空格
+            cloneNode.querySelectorAll('.empty-slot').forEach(function(slot) {
+                var span = document.createElement('span');
+                var text = slot.innerText.replace('✔', '').replace('✘', '').trim();
+                if(text === "點擊填寫") {
+                    span.innerText = "_______________________";
+                    span.style.color = "#a0aec0";
+                } else {
+                    span.innerText = text;
+                    span.style.color = "#00b894"; 
+                    span.style.fontWeight = "bold";
+                }
+                slot.parentNode.replaceChild(span, slot);
+            });
+
+            // 處理 T/F 按鈕匯出
+            cloneNode.querySelectorAll('.tf-btn-group').forEach(function(group) {
+                var correctBtn = group.querySelector('.tf-btn.correct');
+                var span = document.createElement('span');
+                span.style.fontWeight = "bold";
+                if(correctBtn) {
+                    span.innerText = "[ " + correctBtn.innerText.replace('✔', '').trim() + " ]";
+                    span.style.color = "#00b894";
+                } else {
+                    span.innerText = "[ 未作答 ]";
+                    span.style.color = "#a0aec0";
+                }
+                group.parentNode.replaceChild(span, group);
+            });
+
+            // 處理小填空匯出
+            cloneNode.querySelectorAll('.small-slot').forEach(function(slot) {
+                var span = document.createElement('span');
+                span.style.fontWeight = "bold";
+                var text = slot.innerText.trim();
+                if(text === "____") {
+                    span.innerText = "_________";
+                    span.style.color = "#a0aec0";
+                } else {
+                    span.innerText = " " + text + " ";
+                    span.style.color = "#00b894";
+                    span.style.textDecoration = "underline";
+                }
+                slot.parentNode.replaceChild(span, slot);
+            });
+
+            // 匯出 Word 時將題庫、選項按鈕與清除按鈕移除
+            cloneNode.querySelectorAll('.options-bank, .reset-btn, .hint-dot, .guide-dot, .q-options-container, .error-modal-overlay, .guide-modal').forEach(el => el.remove());
+            // 移除提示文字
+            cloneNode.querySelectorAll('div').forEach(el => {
+                if(el.innerText === '第一格選項：' || el.innerText === '第二格選項：') {
+                    el.remove();
+                }
+            });
+
+            var sourceHTML = cloneNode.outerHTML;
+
+            const colorMap = {
+                '--candy-pink': '#ffb5a7',
+                '--candy-peach': '#fcd5ce',
+                '--candy-yellow': '#fdf0d5',
+                '--candy-mint': '#d8e2dc',
+                '--candy-blue': '#a3c4f3',
+                '--candy-purple': '#c8b6ff',
+                '--strong-blue': '#0984e3',
+                '--strong-orange': '#e17055',
+                '--strong-green': '#00b894',
+                '--strong-pink': '#ff7675',
+                '--strong-purple': '#6c5ce7',
+                '--strong-yellow': '#fdcb6e',
+                '--accent-main': '#f77f00',
+                '--border-color': '#e2e8f0'
+            };
+            
+            for (const [variable, hex] of Object.entries(colorMap)) {
+                const regex = new RegExp(`var\\(${variable}\\)`, 'g');
+                sourceHTML = sourceHTML.replace(regex, hex);
+            }
+
+            var fullHTML = header + sourceHTML + footer;
+            var source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(fullHTML);
+            
+            var fileDownload = document.createElement("a");
+            document.body.appendChild(fileDownload);
+            fileDownload.href = source;
+            fileDownload.download = '新聞稿教材_學生作答.doc';
+            fileDownload.click();
+            document.body.removeChild(fileDownload);
+        }
+    </script>
+</body>
+</html>
